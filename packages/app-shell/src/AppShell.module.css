@@ -1,0 +1,64 @@
+.shell {
+  min-height: 100vh;
+}
+
+.header {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: 12px;
+  color: #fff;
+  height: auto;
+  min-height: 56px;
+  padding: 10px 24px;
+  background: #0f2942;
+}
+
+.brandGroup {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+}
+
+.brand {
+  color: #fff !important;
+  font-weight: 700;
+  font-size: 16px;
+  letter-spacing: 0.2px;
+}
+
+.sider {
+  background: #fff !important;
+  border-right: 1px solid #f0f0f0;
+}
+
+.content {
+  width: min(1280px, calc(100% - 32px));
+  margin: 24px auto;
+}
+
+.footer {
+  text-align: center;
+  color: #8c8c8c;
+  font-size: 12px;
+  padding: 12px 24px 20px;
+}
+
+.status {
+  padding: 72px 24px;
+  text-align: center;
+}
+
+.pageHeader {
+  display: flex;
+  justify-content: space-between;
+  align-items: flex-start;
+  flex-wrap: wrap;
+  gap: 12px;
+  margin-bottom: 16px;
+}
+
+.pageTitle {
+  margin: 0 !important;
+}

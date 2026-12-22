@@ -1,0 +1,20 @@
+{
+  "name": "@keybridge/app-shell",
+  "version": "0.1.0",
+  "private": true,
+  "type": "module",
+  "exports": {
+    ".": "./src/index.tsx",
+    "./base.css": "./src/base.css"
+  },
+  "types": "./src/index.tsx",
+  "peerDependencies": {
+    "@keybridge/auth-client": "workspace:*",
+    "antd": "^6.0.0",
+    "react": "^19.0.0",
+    "react-router": "^7.0.0"
+  },
+  "devDependencies": {
+    "@types/react": "^19.2.18"
+  }
+}

@@ -1,0 +1,26 @@
+{
+  "appTitle": "Demo Console (OIDC)",
+  "appBase": "/demo/",
+  "apiBase": "/api/demo",
+  "locale": "zh-CN",
+  "layout": "side",
+  "auth": {
+    "mode": "oidc",
+    "oidc": {
+      "authority": "http://localhost:8180/realms/keybridge",
+      "clientId": "keybridge-demo",
+      "scope": "openid profile email",
+      "tokenStorage": "memory",
+      "silentRenew": true
+    }
+  },
+  "appSwitcher": [
+    { "id": "demo", "title": "Demo Console (OIDC)", "href": "/demo/" },
+    {
+      "id": "legacy-portal",
+      "title": "Legacy Portal (CAS)",
+      "href": "/legacy/main",
+      "external": true
+    }
+  ]
+}

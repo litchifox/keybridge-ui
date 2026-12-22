@@ -1,0 +1,23 @@
+{
+  "appTitle": "Demo Console (CAS-BFF)",
+  "appBase": "/demo/",
+  "apiBase": "/api/demo",
+  "locale": "zh-CN",
+  "layout": "side",
+  "auth": {
+    "mode": "cas-bff",
+    "casBff": {
+      "loginPath": "/api/demo/auth/login",
+      "logoutPath": "/api/demo/auth/logout"
+    }
+  },
+  "appSwitcher": [
+    { "id": "demo", "title": "Demo Console (CAS-BFF)", "href": "/demo/" },
+    {
+      "id": "legacy-portal",
+      "title": "Legacy Portal (CAS)",
+      "href": "/legacy/main",
+      "external": true
+    }
+  ]
+}

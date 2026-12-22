@@ -1,0 +1,30 @@
+{
+  "appTitle": "Demo Console",
+  "appBase": "/demo/",
+  "apiBase": "/api/demo",
+  "locale": "zh-CN",
+  "layout": "side",
+  "auth": {
+    "mode": "mock",
+    "oidc": {
+      "authority": "http://localhost:8180/realms/keybridge",
+      "clientId": "keybridge-demo",
+      "scope": "openid profile email",
+      "tokenStorage": "memory",
+      "silentRenew": true
+    },
+    "casBff": {
+      "loginPath": "/api/demo/auth/login",
+      "logoutPath": "/api/demo/auth/logout"
+    }
+  },
+  "appSwitcher": [
+    { "id": "demo", "title": "Demo Console (React)", "href": "/demo/" },
+    {
+      "id": "legacy-portal",
+      "title": "Legacy Portal (CAS)",
+      "href": "/legacy/main",
+      "external": true
+    }
+  ]
+}

@@ -1,0 +1,36 @@
+{
+  "name": "keybridge-ui",
+  "private": true,
+  "version": "0.1.0",
+  "description": "Open-source React multi-app monorepo skeleton supporting standard OIDC (PKCE + JWT) with gradual CAS compatibility.",
+  "license": "MIT",
+  "type": "module",
+  "packageManager": "pnpm@12.9.1",
+  "engines": {
+    "node": ">=22"
+  },
+  "scripts": {
+    "dev": "pnpm --filter @keybridge/demo dev",
+    "build": "pnpm -r --filter './apps/*' build",
+    "typecheck": "pnpm -r --filter './apps/*' typecheck",
+    "lint": "eslint .",
+    "format": "prettier --write .",
+    "format:check": "prettier --check .",
+    "test": "vitest run",
+    "test:e2e": "playwright test",
+    "create-app": "node tools/create-app/index.mjs",
+    "generate:demo": "openapi-typescript apps/demo/openapi/demo.json -o apps/demo/src/generated/demo.ts"
+  },
+  "devDependencies": {
+    "@eslint/js": "^10.0.0",
+    "@playwright/test": "^1.56.0",
+    "@types/node": "^24.13.3",
+    "eslint": "^10.0.0",
+    "eslint-plugin-react-hooks": "^7.0.0",
+    "openapi-typescript": "^7.0.0",
+    "prettier": "^3.0.0",
+    "typescript": "~5.9.3",
+    "typescript-eslint": "^8.0.0",
+    "vitest": "^4.0.0"
+  }
+}
