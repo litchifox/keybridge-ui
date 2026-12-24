@@ -83,6 +83,7 @@ export function createOidcAdapter(options: OidcAdapterOptions): AuthAdapter {
     })
 
   let inflightRefresh: Promise<User | null> | null = null
+  let inflightCallback: Promise<string> | null = null
   let redirecting = false
 
   async function trySilentRenew(): Promise<User | null> {
@@ -110,14 +111,22 @@ export function createOidcAdapter(options: OidcAdapterOptions): AuthAdapter {
       }
     },
 
-    async completeCallback() {
-      const user = await manager.signinRedirectCallback()
-      loopGuard.clear()
-      const state = user.state
-      if (isReturnState(state) && isSafeReturnPath(state.returnPath, appBase)) {
-        return state.returnPath
+    completeCallback() {
+      if (!inflightCallback) {
+        inflightCallback = (async () => {
+          const user = await manager.signinRedirectCallback()
+          loopGuard.clear()
+          const state = user.state
+          if (
+            isReturnState(state) &&
+            isSafeReturnPath(state.returnPath, appBase)
+          ) {
+            return state.returnPath
+          }
+          return appBase
+        })()
       }
-      return appBase
+      return inflightCallback
     },
 
     async applyRequestHeaders(headers) {
@@ -145,11 +154,13 @@ export function createOidcAdapter(options: OidcAdapterOptions): AuthAdapter {
         : appBase
       loopGuard.recordOrThrow()
       redirecting = true
+      inflightCallback = null
       await manager.signinRedirect({ state: { returnPath: safeReturn } })
       return 'redirecting'
     },
 
     async logout() {
+      inflightCallback = null
       const user = await manager.getUser()
       await manager.removeUser()
       loopGuard.clear()

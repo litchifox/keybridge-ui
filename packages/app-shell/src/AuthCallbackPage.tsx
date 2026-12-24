@@ -1,15 +1,28 @@
 import { useEffect, useState } from 'react'
-import { useAuth } from '@keybridge/auth-client'
+import { normalizeBasePath, useAuth } from '@keybridge/auth-client'
 import { Button } from 'antd'
+import { useNavigate } from 'react-router'
 import { ErrorPage, LoadingPage } from './StatusPages'
+
+function toRouterRelativePath(targetPath: string, appBase: string): string {
+  const base = normalizeBasePath(appBase)
+  if (targetPath === base || targetPath === base.slice(0, -1)) {
+    return '/'
+  }
+  if (targetPath.startsWith(base)) {
+    return `/${targetPath.slice(base.length)}`
+  }
+  return '/'
+}
 
 export function AuthCallbackPage({ fallbackPath }: { fallbackPath: string }) {
   const { adapter } = useAuth()
+  const navigate = useNavigate()
   const [error, setError] = useState<string | null>(null)
 
   useEffect(() => {
     if (!adapter.completeCallback) {
-      window.location.replace(fallbackPath)
+      void navigate('/', { replace: true })
       return
     }
     let active = true
@@ -17,7 +30,10 @@ export function AuthCallbackPage({ fallbackPath }: { fallbackPath: string }) {
       .completeCallback()
       .then((targetPath) => {
         if (active) {
-          window.location.replace(targetPath)
+          // Use client-side navigation so in-memory OIDC tokens survive callback completion.
+          void navigate(toRouterRelativePath(targetPath, fallbackPath), {
+            replace: true,
+          })
         }
       })
       .catch((err: unknown) => {
@@ -28,7 +44,7 @@ export function AuthCallbackPage({ fallbackPath }: { fallbackPath: string }) {
     return () => {
       active = false
     }
-  }, [adapter, fallbackPath])
+  }, [adapter, fallbackPath, navigate])
 
   if (error) {
     return (

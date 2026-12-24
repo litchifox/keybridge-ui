@@ -295,8 +295,24 @@ describe('oidc adapter (PKCE + JWT)', () => {
       state: { returnPath: '/demo/items' },
     })
 
-    expect(await adapter.completeCallback?.()).toBe('/demo/items?page=3')
-    expect(await adapter.completeCallback?.()).toBe('/demo/')
+    // React StrictMode double-invoke must only consume the authorization code once.
+    const [cb1, cb2] = await Promise.all([
+      adapter.completeCallback?.(),
+      adapter.completeCallback?.(),
+    ])
+    expect(cb1).toBe('/demo/items?page=3')
+    expect(cb2).toBe('/demo/items?page=3')
+    expect(manager.signinRedirectCallback).toHaveBeenCalledOnce()
+
+    const unsafeAdapter = createOidcAdapter({
+      authority: 'https://idp.example.com/realms/demo',
+      clientId: 'demo-web',
+      appBase: '/demo/',
+      origin: 'https://app.example.com',
+      storage: createMemoryStorage(),
+      userManager: manager,
+    })
+    expect(await unsafeAdapter.completeCallback?.()).toBe('/demo/')
   })
 })
 
