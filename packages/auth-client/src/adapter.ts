@@ -8,8 +8,10 @@ export interface CsrfInfo {
 export interface MenuItemContract {
   id: string
   title: string
-  path: string
+  path?: string | null
   external?: boolean
+  permission?: string
+  children?: MenuItemContract[] | null
 }
 
 export interface CurrentUserContract {

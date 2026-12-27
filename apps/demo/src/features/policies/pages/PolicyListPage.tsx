@@ -77,7 +77,14 @@ export function PolicyListPage({ apiBase }: { apiBase: string }) {
       title: '更新时间',
       dataIndex: 'updatedAt',
       key: 'updatedAt',
-      render: (value: string) => dayjs(value).format('YYYY-MM-DD HH:mm'),
+      width: 180,
+      render: (value: string) => (
+        <span
+          style={{ whiteSpace: 'nowrap', fontVariantNumeric: 'tabular-nums' }}
+        >
+          {dayjs(value).format('YYYY-MM-DD HH:mm')}
+        </span>
+      ),
     },
   ]
 

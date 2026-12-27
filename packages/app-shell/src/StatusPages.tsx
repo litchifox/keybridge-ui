@@ -60,17 +60,23 @@ export function PageContainer({
   return (
     <section>
       <div className={styles.pageHeader}>
-        <div>
-          <Typography.Title level={4} className={styles.pageTitle}>
+        <div className={styles.pageHeading}>
+          <Typography.Title level={5} className={styles.pageTitle}>
             {title}
           </Typography.Title>
           {subtitle && (
-            <Typography.Text type="secondary">{subtitle}</Typography.Text>
+            <Typography.Text type="secondary" style={{ fontSize: 12 }}>
+              {subtitle}
+            </Typography.Text>
           )}
         </div>
-        {extra && <Space wrap>{extra}</Space>}
+        {extra && (
+          <Space size="small" wrap>
+            {extra}
+          </Space>
+        )}
       </div>
-      <Card>{children}</Card>
+      <Card size="small">{children}</Card>
     </section>
   )
 }

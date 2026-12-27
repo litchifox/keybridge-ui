@@ -13,6 +13,8 @@ Migrating a large suite of legacy enterprise web apps rarely happens overnight. 
 - **Runtime Configuration (`config.json`)**: Build once, deploy anywhere. Switch an app from `cas-bff` to `oidc` by editing its mounted `config.json` — without modifying business pages or rebuilding.
 - **Multi-App Monorepo (`apps/*` + `packages/*`)**: Each backend service maps to an independently built and deployable SPA, sharing build-time packages (`@keybridge/auth-client`, `@keybridge/app-shell`, `@keybridge/config`) with no runtime micro-frontend complexity.
 - **Coexistence First**: Menus natively support mixing internal React Router links and legacy full-page links, enabling feature-by-feature rollout and instant rollback.
+- **Multi-Level Permission-Filtered Menus (`@keybridge/app-shell`)**: Recursive N-level sidebar navigation (`MenuItemContract.children`) with automatic parent/grandparent submenu expansion, collapsible sider, and code-defined static menu filtering via `filterMenuTreeByPermissions` (auto-pruning empty directories).
+- **Multi-Tab Keep-Alive Workspace (`@keybridge/app-shell`)**: Open multiple menu pages simultaneously with `useWorkspaceTabsController`, `WorkspaceTabs`, and `WorkspaceTabPanes`. Each kept-alive tab runs inside an isolated React Router `LocationContext` so `useSearchParams()` filters, pagination, and unsaved local component state never cross-talk across tabs; includes close-current / close-others / close-right / close-all / per-tab refresh actions.
 
 ## Architecture Overview
 
@@ -37,7 +39,7 @@ pnpm install
 pnpm dev
 ```
 
-Open `http://localhost:5173/demo/` to try URL-synced filtering, RBAC persona switching (`Admin` vs `Viewer`), backend `422 fieldErrors` form validation, CSV Blob export, and session expiration recovery.
+Open `http://localhost:5173/demo/` to try 3-level permission-filtered menus, multi-tab Keep-Alive workspace (with isolated per-tab URL filters and an interactive state-preservation playground), RBAC persona switching (`Admin` vs `Viewer`), backend `422 fieldErrors` form validation, CSV Blob export, and session expiration recovery.
 
 ### 2. Run with Real OIDC (Keycloak via Docker Compose)
 
@@ -65,7 +67,7 @@ keybridge-ui/
 │   └── demo/                    # Reference app (Mock / OIDC / CAS-BFF ready)
 ├── packages/
 │   ├── auth-client/             # AuthAdapter (oidc | cas-bff | mock), HTTP client, React hooks
-│   ├── app-shell/               # Ant Design 6 layout, mixed menus, app switcher, OIDC callback
+│   ├── app-shell/               # Ant Design 6 layout, multi-level menus, keep-alive tabs, OIDC callback
 │   └── config/                  # Shared tsconfig & Vite config factory with vendor chunking
 ├── tools/
 │   └── create-app/              # CLI generator for new apps

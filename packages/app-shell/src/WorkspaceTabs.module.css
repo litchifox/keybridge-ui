@@ -1,0 +1,43 @@
+.bar {
+  background: #fff;
+  border-bottom: 1px solid #f0f0f0;
+  padding: 4px 20px 0;
+  min-width: 0;
+}
+
+.tabs :global(.ant-tabs-nav) {
+  margin-bottom: 0 !important;
+}
+
+.tabs :global(.ant-tabs-nav::before) {
+  border-bottom: none !important;
+}
+
+.tabs :global(.ant-tabs-tab) {
+  padding: 4px 10px !important;
+  font-size: 13px;
+  transition: background-color 0.15s ease;
+}
+
+.tabLabel {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  user-select: none;
+}
+
+.activeDot {
+  width: 6px;
+  height: 6px;
+  border-radius: 50%;
+  background: #1767a5;
+  flex-shrink: 0;
+}
+
+.paneVisible {
+  display: block;
+}
+
+.paneHidden {
+  display: none;
+}

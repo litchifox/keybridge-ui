@@ -28,6 +28,10 @@ export function OverviewPage({ config }: { config: RuntimeAppConfig }) {
             <Tag key={perm}>{perm}</Tag>
           ))}
         </Descriptions.Item>
+        <Descriptions.Item label="内置工作区能力">
+          多级权限菜单树（自动折叠/展开父级） · 多 Tab Keep-Alive 页签（独立 URL
+          参数隔离、右键/下拉批量关闭与单页刷新）
+        </Descriptions.Item>
       </Descriptions>
       <Typography.Paragraph
         type="secondary"

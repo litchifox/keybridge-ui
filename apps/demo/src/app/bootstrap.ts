@@ -68,6 +68,7 @@ export function createDemoRuntime(config: RuntimeAppConfig): DemoRuntime {
           DEMO_PERMISSIONS.policiesRead,
           DEMO_PERMISSIONS.policiesWrite,
           DEMO_PERMISSIONS.policiesExport,
+          DEMO_PERMISSIONS.auditRead,
         ],
       },
       {

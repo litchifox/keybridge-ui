@@ -1,8 +1,58 @@
-import type { FetchLike, MockAdapterController } from '@keybridge/auth-client'
+import type {
+  FetchLike,
+  MenuItemContract,
+  MockAdapterController,
+} from '@keybridge/auth-client'
+import { filterMenuTreeByPermissions } from '@keybridge/app-shell'
 import type { components } from '../generated/demo'
-import { DEMO_PATHS, DEMO_PERMISSIONS } from './paths'
+import { DEMO_MENU_TREE } from './menu-config'
+import { DEMO_PERMISSIONS } from './paths'
 
 type PolicyItem = components['schemas']['PolicyItem']
+
+export interface AuditLogItem {
+  id: string
+  actor: string
+  action: 'CREATE' | 'UPDATE' | 'EXPORT' | 'LOGIN'
+  target: string
+  detail: string
+  createdAt: string
+}
+
+const SEED_AUDIT_LOGS: AuditLogItem[] = [
+  {
+    id: 'LOG-2001',
+    actor: 'alice.admin',
+    action: 'CREATE',
+    target: 'POL-PRO-200M',
+    detail: '新增尊享 200M 保障策略',
+    createdAt: '2026-10-12T16:10:00Z',
+  },
+  {
+    id: 'LOG-2002',
+    actor: 'alice.admin',
+    action: 'EXPORT',
+    target: 'policies.csv',
+    detail: '导出当前 4 条策略快照',
+    createdAt: '2026-10-12T15:42:00Z',
+  },
+  {
+    id: 'LOG-2003',
+    actor: 'bob.viewer',
+    action: 'LOGIN',
+    target: 'keybridge-demo',
+    detail: '通过 OIDC PKCE 完成登录',
+    createdAt: '2026-10-12T14:05:00Z',
+  },
+  {
+    id: 'LOG-2004',
+    actor: 'alice.admin',
+    action: 'UPDATE',
+    target: 'POL-FUP-1M',
+    detail: '调整达量降速策略状态为 DRAFT',
+    createdAt: '2026-10-11T18:20:00Z',
+  },
+]
 
 const SEED_POLICIES: PolicyItem[] = [
   {
@@ -50,7 +100,9 @@ export function createDemoMockFetcher(
   controller: MockAdapterController,
 ): FetchLike {
   const store: PolicyItem[] = [...SEED_POLICIES]
+  const auditLogs: AuditLogItem[] = [...SEED_AUDIT_LOGS]
   let seq = 10005
+  let auditSeq = 2005
 
   return async (input, init) => {
     const url = new URL(input, 'https://mock.local')
@@ -66,28 +118,42 @@ export function createDemoMockFetcher(
     const persona = controller.getPersona()
 
     if (url.pathname === '/api/demo/me' && method === 'GET') {
-      const menus: components['schemas']['MenuItem'][] = [
-        { id: 'overview', title: '架构概览', path: DEMO_PATHS.overview },
-      ]
-      if (persona.permissions.includes(DEMO_PERMISSIONS.policiesRead)) {
-        menus.push({
-          id: 'policies',
-          title: '策略管理 (React)',
-          path: DEMO_PATHS.policies,
-        })
-      }
-      menus.push({
-        id: 'legacy-policies',
-        title: '旧版页面入口 (CAS)',
-        path: DEMO_PATHS.legacyConsole,
-        external: true,
-      })
+      const menus: MenuItemContract[] = filterMenuTreeByPermissions(
+        DEMO_MENU_TREE,
+        persona.permissions,
+      )
 
       return jsonResponse({
         username: persona.username,
         displayName: persona.displayName,
         menus,
         permissions: persona.permissions,
+      })
+    }
+
+    if (url.pathname === '/api/demo/audit-logs' && method === 'GET') {
+      if (!persona.permissions.includes(DEMO_PERMISSIONS.auditRead)) {
+        return jsonResponse(
+          { code: 'FORBIDDEN', message: '当前角色无权查看审计日志' },
+          403,
+        )
+      }
+      const keyword = (url.searchParams.get('keyword') ?? '')
+        .trim()
+        .toLowerCase()
+      const action = url.searchParams.get('action') ?? ''
+      const filtered = auditLogs.filter((entry) => {
+        const matchKeyword =
+          !keyword ||
+          entry.actor.toLowerCase().includes(keyword) ||
+          entry.target.toLowerCase().includes(keyword) ||
+          entry.detail.toLowerCase().includes(keyword)
+        const matchAction = !action || entry.action === action
+        return matchKeyword && matchAction
+      })
+      return jsonResponse({
+        items: filtered,
+        total: filtered.length,
       })
     }
 
@@ -180,6 +246,14 @@ export function createDemoMockFetcher(
         updatedAt: new Date().toISOString(),
       }
       store.unshift(created)
+      auditLogs.unshift({
+        id: `LOG-${auditSeq++}`,
+        actor: persona.username,
+        action: 'CREATE',
+        target: created.code,
+        detail: `新增策略 ${created.name} (${created.rateLimitMbps} Mbps)`,
+        createdAt: created.updatedAt,
+      })
       return jsonResponse(created, 201)
     }
 

@@ -52,4 +52,55 @@ test.describe('Keybridge Demo Console (Mock Mode)', () => {
     await page.getByRole('button', { name: /模拟登录/ }).click()
     await expect(page.getByText('POL-STD-50M')).toBeVisible()
   })
+
+  test('supports 3-level menus and multi-tab Keep-Alive with isolated URL filters', async ({
+    page,
+  }) => {
+    await page.goto('/demo/policies')
+    await expect(page.getByText('POL-STD-50M')).toBeVisible()
+
+    // Apply a filter on Policies tab.
+    const search = page.getByPlaceholder('按编码或名称搜索')
+    await search.fill('200M')
+    await search.press('Enter')
+    await expect(page).toHaveURL(/keyword=200M/)
+
+    // Expand 3rd-level menu: 策略与治理 -> 可观测性 -> 多页签保活实验.
+    await page.getByText('可观测性').click()
+    await page.getByRole('link', { name: '多页签保活实验' }).click()
+    await expect(page).toHaveURL(/\/demo\/keep-alive-lab/)
+
+    // Mutate local state inside Keep-Alive Lab tab.
+    await page.getByRole('button', { name: '计数 +1' }).click()
+    await page.getByRole('button', { name: '计数 +1' }).click()
+    await page.getByLabel('未保存草稿').fill('keep-alive draft survives switch')
+
+    // Open a 3rd tab: 审计日志.
+    await page.getByRole('link', { name: '审计日志', exact: true }).click()
+    await expect(page).toHaveURL(/\/demo\/audit-logs/)
+    await expect(page.getByText('LOG-2001')).toBeVisible()
+
+    // Switch back to Keep-Alive Lab tab via tab bar and verify state is preserved.
+    await page.getByRole('tab', { name: /多页签保活实验/ }).click()
+    await expect(page.getByLabel('未保存草稿')).toHaveValue(
+      'keep-alive draft survives switch',
+    )
+    await expect(page.locator('.ant-statistic-content-value')).toHaveText('2')
+
+    // Switch back to Policies tab and verify its isolated query filter survived.
+    await page.getByRole('tab', { name: /策略管理/ }).click()
+    await expect(page).toHaveURL(/\/demo\/policies\?.*keyword=200M/)
+    const activePane = page.locator('[aria-hidden="false"]')
+    await expect(activePane.getByText('POL-PRO-200M')).toBeVisible()
+    await expect(activePane.getByText('POL-STD-50M')).toHaveCount(0)
+
+    // Close Audit Logs tab and confirm 2 tabs remain.
+    await page
+      .getByRole('tab', { name: /审计日志/ })
+      .locator('..')
+      .locator('.ant-tabs-tab-remove')
+      .click()
+    await expect(page.getByRole('tab', { name: /审计日志/ })).toHaveCount(0)
+    await expect(page.getByRole('tab')).toHaveCount(2)
+  })
 })

@@ -7,25 +7,94 @@
   justify-content: space-between;
   align-items: center;
   flex-wrap: wrap;
-  gap: 12px;
+  gap: 8px;
   color: #fff;
   height: auto;
-  min-height: 56px;
-  padding: 10px 24px;
+  min-height: 44px;
+  line-height: 44px;
+  padding: 0 20px;
   background: #0f2942;
 }
 
 .brandGroup {
   display: flex;
   align-items: center;
-  gap: 12px;
+  gap: 10px;
 }
 
 .brand {
   color: #fff !important;
   font-weight: 700;
-  font-size: 16px;
+  font-size: 15px;
   letter-spacing: 0.2px;
+}
+
+.userTrigger {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  height: 28px;
+  padding: 0 10px;
+  border: 1px solid rgba(255, 255, 255, 0.22);
+  border-radius: 999px;
+  background: rgba(255, 255, 255, 0.08);
+  color: rgba(255, 255, 255, 0.94);
+  font-size: 13px;
+  line-height: 1;
+  cursor: pointer;
+  transition:
+    background-color 0.15s ease,
+    border-color 0.15s ease;
+}
+
+.userTrigger:hover {
+  background: rgba(255, 255, 255, 0.16);
+  border-color: rgba(255, 255, 255, 0.36);
+}
+
+.userAvatar {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: 18px;
+  height: 18px;
+  border-radius: 50%;
+  background: #1767a5;
+  color: #fff;
+  font-size: 11px;
+  font-weight: 600;
+}
+
+.userCaret {
+  font-size: 10px;
+  opacity: 0.8;
+}
+
+.userInfoHeader {
+  display: flex;
+  flex-direction: column;
+  line-height: 1.35;
+  padding: 2px 0;
+  cursor: default;
+}
+
+.userInfoName {
+  font-weight: 600;
+  color: rgba(0, 0, 0, 0.88);
+  font-size: 13px;
+}
+
+.userInfoAccount {
+  font-size: 12px;
+  color: rgba(0, 0, 0, 0.45);
+}
+
+.body {
+  flex: 1;
+}
+
+.mainColumn {
+  min-width: 0;
 }
 
 .sider {
@@ -33,16 +102,26 @@
   border-right: 1px solid #f0f0f0;
 }
 
+.sideMenu {
+  border-inline-end: none !important;
+  padding-top: 8px;
+}
+
 .content {
   width: min(1280px, calc(100% - 32px));
   margin: 24px auto;
+}
+
+.sideContent {
+  padding: 14px 20px;
+  min-width: 0;
 }
 
 .footer {
   text-align: center;
   color: #8c8c8c;
   font-size: 12px;
-  padding: 12px 24px 20px;
+  padding: 10px 20px;
 }
 
 .status {
@@ -53,10 +132,17 @@
 .pageHeader {
   display: flex;
   justify-content: space-between;
-  align-items: flex-start;
+  align-items: center;
   flex-wrap: wrap;
-  gap: 12px;
-  margin-bottom: 16px;
+  gap: 8px;
+  margin-bottom: 10px;
+}
+
+.pageHeading {
+  display: flex;
+  align-items: baseline;
+  flex-wrap: wrap;
+  gap: 10px;
 }
 
 .pageTitle {
